@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cyclone Prediction Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            animation: fadeIn 1s ease-in-out;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            color: #00ffe7;
+            animation: slideDown 1s ease;
+        }
+
+        .slogan {
+            font-size: 1.2rem;
+            margin: 0.3rem 0;
+            color: #b0f0ff;
+            animation: fadeIn 1.5s ease;
+        }
+
+        p {
+            font-size: 1.2rem;
+            margin: 2rem 0 1rem;
+            animation: fadeIn 2s ease;
+        }
+
+        ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            animation: fadeInUp 1s ease forwards;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        li {
+            background: #1e2a38;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            transform: translateY(10px);
+        }
+
+        li:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 255, 255, 0.4);
+        }
+
+        .nav-button {
+            background-color: #00ffe7;
+            color: #0f2027;
+            border: none;
+            border-radius: 8px;
+            padding: 0.8rem 1.6rem;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .nav-button:hover {
+            background-color: #00e0cc;
+            transform: scale(1.05);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-40px); opacity: 0; }
+            to   { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to the Cyclone Prediction System</h1>
+    <div class="slogan">🌪️ Anticipate. Alert. Act. 🌊</div>
+    <div class="slogan">📡 Predicting the storm before it strikes.</div>
+    <div class="slogan">🔍 AI-powered insights to protect lives and land.</div>
+
+    <p>Select a module:</p>
+    <ul>
+        <li>
+            <a href="/intensity">
+                <button class="nav-button">Cyclone Intensity (Image-Based)</button>
+            </a>
+        </li>
+        <li>
+            <a href="/track">
+                <button class="nav-button">Cyclone Track (Coordinate-Based)</button>
+            </a>
+        </li>
+    </ul>
+</body>
+</html>

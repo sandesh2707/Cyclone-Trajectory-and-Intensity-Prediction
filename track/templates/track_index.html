@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cyclone Track Prediction</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(to right, #c6ffdd, #fbd786, #f7797d);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h2, h3, h4 {
+            color: #2c3e50;
+        }
+
+        form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .timestep-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .timestep-column {
+            background: #f4f6f8;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+        }
+
+        .input-block {
+            margin-bottom: 10px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+        }
+
+        input[type="submit"] {
+            background-color: #1abc9c;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #16a085;
+        }
+
+        .result-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .prediction-list {
+            flex: 1;
+            min-width: 300px;
+            background: #ffffffcc;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .prediction-list ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .prediction-list li {
+            padding: 10px;
+            margin-bottom: 6px;
+            background: #ecf0f1;
+            border-left: 5px solid #e74c3c;
+            border-radius: 6px;
+        }
+
+        #map {
+            flex: 2;
+            height: 500px;
+            border-radius: 12px;
+            border: 2px solid #2980b9;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media screen and (max-width: 768px) {
+            .timestep-container {
+                grid-template-columns: 1fr;
+            }
+
+            .result-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Cyclone Track Prediction</h2>
+    <form method="POST" action="/track/predict">
+        <div class="timestep-container">
+            {% for i in range(1, 4) %}
+            <div class="timestep-column">
+                <h4>Timestep {{ i }}</h4>
+                {% set labels = [
+                    ['Latitude', 'lat_'],
+                    ['Longitude', 'lon_'],
+                    ['Number', 'number_'],
+                    ['Subbasin', 'subbasin_'],
+                    ['Distance to Land', 'dist2land_'],
+                    ['Storm Speed', 'speed_'],
+                    ['Landfall km', 'landfall_'],
+                    ['Storm Direction (°)', 'dir_'],
+                    ['Angle', 'angle_'],
+                    ['Distance km', 'distance_'],
+                    ['Time Diff (hrs)', 'tdiff_'],
+                    ['Month', 'month_'],
+                    ['Season', 'season_']
+                ] %}
+                {% for label, name in labels %}
+                <div class="input-block">
+                    <label>{{ label }}</label>
+                    <input type="text" name="{{ name }}{{ i }}">
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        <input type="submit" value="Predict">
+    </form>
+
+    {% if predicted_points %}
+    <div class="result-container">
+        <div class="prediction-list">
+            <h3>Predicted Future Points (Next 10 Steps):</h3>
+            <ul>
+                {% for lat, lon in predicted_points %}
+                <li>Latitude: {{ lat }}, Longitude: {{ lon }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div id="map"></div>
+    </div>
+    {% endif %}
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    {% if predicted_points %}
+    <script>
+        var map = L.map('map').setView([{{ predicted_points[0][0] }}, {{ predicted_points[0][1] }}], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18,
+        }).addTo(map);
+
+        var predictedLatLngs = [
+            {% for lat, lon in predicted_points %}
+                [{{ lat }}, {{ lon }}],
+            {% endfor %}
+        ];
+
+        var predictedPolyline = L.polyline(predictedLatLngs, {color: 'red'}).addTo(map);
+
+        predictedLatLngs.forEach((coord, index) => {
+            L.circleMarker(coord, {
+                color: 'red',
+                radius: 6,
+                fillColor: 'red',
+                fillOpacity: 0.9
+            }).addTo(map).bindPopup("Predicted Step " + (index + 1));
+        });
+
+        var initialLatLngs = [
+            {% for lat, lon in initial_points %}
+                [{{ lat }}, {{ lon }}],
+            {% endfor %}
+        ];
+
+        var initialPolyline = L.polyline(initialLatLngs, {color: 'blue'}).addTo(map);
+
+        initialLatLngs.forEach((coord, index) => {
+            L.circleMarker(coord, {
+                color: 'blue',
+                radius: 6,
+                fillColor: 'blue',
+                fillOpacity: 0.9
+            }).addTo(map).bindPopup("Initial Step " + (index + 1));
+        });
+
+        var allPoints = initialLatLngs.concat(predictedLatLngs);
+        map.fitBounds(L.polyline(allPoints).getBounds());
+    </script>
+    {% endif %}
+</body>
+</html>
